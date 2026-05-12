@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamRate — Califica a los mejores streamers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#08080f;--bg2:#0f0f1a;--bg3:#161622;--card:#111119;--card-h:#181826;
+  --acc:#7c5cfc;--acc2:#a78bfa;--acc3:#c4b5fd;
+  --neon:#00e5ff;--neon2:#00bcd4;
+  --gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;
+  --t1:#f0f0ff;--t2:#8888aa;--t3:#444466;
+  --br:rgba(124,92,252,.18);--br2:rgba(124,92,252,.38);
+  --r:12px;--rl:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(124,92,252,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(124,92,252,.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--br2);border-radius:3px}
+
+/* ─── HEADER ─── */
+header{padding:20px 0;border-bottom:1px solid var(--br);background:rgba(8,8,15,.85);backdrop-filter:blur(24px);position:sticky;top:0;z-index:200}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1320px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-ico{width:40px;height:40px;background:linear-gradient(135deg,#1a1030,#0d1a2a);border:1px solid rgba(124,92,252,.4);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 14px rgba(124,92,252,.25),inset 0 0 12px rgba(0,229,255,.06)}
+.logo-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;background:linear-gradient(90deg,var(--acc3),var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-sub{font-size:10px;color:var(--t3);letter-spacing:1.2px;text-transform:uppercase;margin-top:-3px}
+.hstats{display:flex;gap:28px}
+.hstat .n{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--acc2);letter-spacing:1px;display:block;text-align:center}
+.hstat .l{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px}
+
+/* ─── HERO ─── */
+.hero{padding:52px 0 36px;text-align:center;position:relative;z-index:1}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,8vw,96px);letter-spacing:4px;line-height:.95;margin-bottom:14px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:16px;color:var(--t2);max-width:500px;margin:0 auto 28px;line-height:1.7;font-weight:300}
+.platforms{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.plat{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid;letter-spacing:.5px}
+.plat-twitch{background:rgba(145,70,255,.12);color:#bf94ff;border-color:rgba(145,70,255,.3)}
+.plat-youtube{background:rgba(255,0,0,.1);color:#ff6b6b;border-color:rgba(255,0,0,.25)}
+.plat-kick{background:rgba(83,185,84,.1);color:#53b954;border-color:rgba(83,185,84,.25)}
+
+/* ─── FILTERS ─── */
+.filters{background:var(--bg2);border-top:1px solid var(--br);border-bottom:1px solid var(--br);padding:16px 0;position:sticky;top:77px;z-index:190;backdrop-filter:blur(20px)}
+.frow{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.flbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;font-weight:500;flex-shrink:0;white-space:nowrap}
+.fsel{background:var(--bg3);border:1px solid var(--br);color:var(--t1);padding:7px 28px 7px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:border-color .2s;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23444466'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;min-width:130px}
+.fsel:focus{outline:none;border-color:var(--acc)}
+.fsel option{background:var(--bg3)}
+.fsearch{position:relative;margin-left:auto}
+.fsearch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t3);width:14px;height:14px;pointer-events:none}
+.finput{background:var(--bg3);border:1px solid var(--br);color:var(--t1);padding:7px 12px 7px 32px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;width:200px;transition:border-color .2s}
+.finput:focus{outline:none;border-color:var(--acc)}
+.finput::placeholder{color:var(--t3)}
+.sortbtns{display:flex;gap:5px}
+.sbtn{background:transparent;border:1px solid var(--br);color:var(--t2);padding:6px 12px;border-radius:7px;font-size:11px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;letter-spacing:.5px}
+.sbtn.on,.sbtn:hover{border-color:var(--acc);color:var(--acc2);background:rgba(124,92,252,.1)}
+.fcount{font-size:12px;color:var(--t3);white-space:nowrap}
+.fcount b{color:var(--acc2)}
+
+/* ─── GRID ─── */
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px 80px;position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:18px;padding-top:22px}
+
+/* ─── CARD ─── */
+.card{background:var(--card);border:1px solid var(--br);border-radius:var(--rl);overflow:hidden;transition:all .25s;cursor:pointer;position:relative}
+.card:hover{background:var(--card-h);border-color:var(--br2);transform:translateY(-4px);box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 25px rgba(124,92,252,.08)}
+.cbanner{height:68px;position:relative;overflow:hidden}
+.cbg{width:100%;height:100%;display:block}
+.live-dot{position:absolute;top:8px;right:8px;background:#ff3535;color:#fff;font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:4px;display:flex;align-items:center;gap:4px;text-transform:uppercase}
+.live-dot::before{content:'';width:5px;height:5px;background:#fff;border-radius:50%;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.rank-b{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:13px}
+.r1{background:var(--gold);color:#2a1a00}.r2{background:var(--silver);color:#1a1a1a}.r3{background:var(--bronze);color:#1a0a00}.rn{background:rgba(0,0,0,.5);color:var(--t2);border:1px solid var(--br)}
+.plat-badge{position:absolute;bottom:6px;right:8px;font-size:9px;font-weight:600;padding:2px 7px;border-radius:4px;letter-spacing:.5px;text-transform:uppercase}
+.pb-twitch{background:rgba(145,70,255,.3);color:#bf94ff}
+.pb-youtube{background:rgba(255,0,0,.25);color:#ff7070}
+.pb-kick{background:rgba(83,185,84,.25);color:#53b954}
+.cbody{padding:14px}
+.ctop{display:flex;gap:12px;margin-bottom:12px;margin-top:-26px;position:relative;align-items:flex-end}
+.ava{width:58px;height:58px;border-radius:50%;border:3px solid var(--card);flex-shrink:0;font-family:'Bebas Neue',sans-serif;font-size:22px;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--t2);box-shadow:0 4px 18px rgba(0,0,0,.5);transition:border-color .2s}
+.card:hover .ava{border-color:var(--bg2)}
+.cnames{flex:1;padding-top:22px}
+.cname{font-weight:600;font-size:15px;color:var(--t1);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chandle{font-size:11px;color:var(--t3)}
+.cbadges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;border:1px solid;white-space:nowrap}
+.bc{background:rgba(124,92,252,.1);color:var(--acc2);border-color:rgba(124,92,252,.25)}
+.bl{background:rgba(0,229,255,.07);color:var(--neon2);border-color:rgba(0,229,255,.2)}
+.bp{background:rgba(255,215,0,.07);color:#c8a800;border-color:rgba(255,215,0,.18)}
+
+/* ─── RATING DISPLAY ─── */
+.crating{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(255,255,255,.05)}
+.stars-wrap{display:flex;align-items:center;gap:6px}
+.stars{display:flex;gap:2px}
+.sf{color:var(--gold);font-size:14px}.se{color:var(--t3);font-size:14px}
+.rnum{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--t1);letter-spacing:1px;line-height:1}
+.rvotes{font-size:10px;color:var(--t3);margin-top:2px}
+.no-rating{font-size:12px;color:var(--t3);font-style:italic}
+.rate-btn{background:transparent;border:1px solid var(--br2);color:var(--acc2);padding:7px 14px;border-radius:8px;font-size:12px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;font-weight:500;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.rate-btn:hover{background:rgba(124,92,252,.15);border-color:var(--acc);transform:scale(1.04)}
+.rated-btn{background:rgba(124,92,252,.15);border:1px solid var(--acc);color:var(--acc3);padding:7px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;display:flex;align-items:center;gap:5px;white-space:nowrap;opacity:.8}
+
+/* ─── NO RESULTS ─── */
+.nores{grid-column:1/-1;text-align:center;padding:80px 0;color:var(--t3)}
+.nores p{font-size:15px;color:var(--t2);margin-top:12px}
+
+/* ─── MODAL ─── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(10px);padding:20px}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--br2);border-radius:22px;padding:28px;width:100%;max-width:500px;position:relative;animation:su .25s ease;box-shadow:0 40px 80px rgba(0,0,0,.7),0 0 40px rgba(124,92,252,.1);max-height:90vh;overflow-y:auto}
+@keyframes su{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.mcls{position:absolute;top:14px;right:14px;background:transparent;border:none;color:var(--t3);font-size:22px;cursor:pointer;transition:color .2s;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.mcls:hover{color:var(--t1);background:rgba(255,255,255,.07)}
+.mhead{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--br)}
+.mava{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:20px;border:2px solid var(--br2);flex-shrink:0}
+.mname{font-size:17px;font-weight:600;margin-bottom:3px}
+.msub{font-size:12px;color:var(--t3)}
+.msec{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;font-weight:500;margin-bottom:10px}
+.istars{display:flex;gap:8px;margin-bottom:6px;cursor:pointer}
+.istar{font-size:34px;color:var(--t3);transition:all .15s;cursor:pointer}
+.istar.lit{color:var(--gold);text-shadow:0 0 10px rgba(255,215,0,.45)}
+.istar:hover{transform:scale(1.18)}
+.slbl{font-size:13px;min-height:18px;transition:color .2s;margin-bottom:20px;color:var(--t3)}
+.slbl.glow{color:var(--gold)}
+.catratings{display:grid;gap:9px;margin-bottom:18px}
+.crow{display:flex;align-items:center;gap:10px}
+.clbl{font-size:12px;color:var(--t2);width:105px;flex-shrink:0}
+.ms{display:flex;gap:4px;cursor:pointer}
+.mstar{font-size:17px;color:var(--t3);transition:color .15s;cursor:pointer}
+.mstar.lit{color:var(--gold)}
+.cbox{width:100%;background:var(--bg3);border:1px solid var(--br);color:var(--t1);padding:11px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;resize:vertical;min-height:80px;margin-bottom:18px;transition:border-color .2s}
+.cbox:focus{outline:none;border-color:var(--acc)}
+.cbox::placeholder{color:var(--t3)}
+
+/* ─── COMMENTS LIST ─── */
+.comments-list{margin-bottom:18px;display:grid;gap:10px;max-height:200px;overflow-y:auto}
+.comment-item{background:var(--bg3);border:1px solid var(--br);border-radius:10px;padding:10px 12px}
+.ci-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.ci-anon{font-size:11px;color:var(--acc2);font-weight:500}
+.ci-date{font-size:10px;color:var(--t3)}
+.ci-stars{display:flex;gap:2px;margin-bottom:4px}
+.ci-sf{color:var(--gold);font-size:11px}.ci-se{color:var(--t3);font-size:11px}
+.ci-text{font-size:12px;color:var(--t2);line-height:1.5}
+
+.sbtn-full{width:100%;background:linear-gradient(135deg,var(--acc),#5b3fd4);color:#fff;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;box-shadow:0 4px 20px rgba(124,92,252,.3)}
+.sbtn-full:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(124,92,252,.45)}
+.sbtn-full:active{transform:none}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--bg2);border:1px solid rgba(0,229,255,.35);color:var(--neon);padding:12px 18px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:9px;z-index:9999;opacity:0;transform:translateY(8px);transition:all .3s;box-shadow:0 0 18px rgba(0,229,255,.08)}
+.toast.show{opacity:1;transform:none}
+
+@media(max-width:640px){.hstats,.sortbtns{display:none}.grid{grid-template-columns:1fr}.finput{width:100%}.frow{gap:8px}.hero{padding:32px 0 24px}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hd">
+    <a href="#" class="logo">
+      <div class="logo-ico">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#c4b5fd"/>
+              <stop offset="100%" stop-color="#00e5ff"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7c5cfc"/>
+              <stop offset="100%" stop-color="#00bcd4"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="0.8" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Outer signal arc left -->
+          <path d="M3.5 19.5C0.8 16.8 0 14.5 0 12s0.8-4.8 3.5-7.5" stroke="url(#lg1)" stroke-width="1.7" stroke-linecap="round" opacity="0.6"/>
+          <!-- Outer signal arc right -->
+          <path d="M20.5 4.5C23.2 7.2 24 9.5 24 12s-0.8 4.8-3.5 7.5" stroke="url(#lg1)" stroke-width="1.7" stroke-linecap="round" opacity="0.6"/>
+          <!-- Mid arc left -->
+          <path d="M6.5 16.5C4.8 14.8 4 13.5 4 12s0.8-2.8 2.5-4.5" stroke="url(#lg2)" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+          <!-- Mid arc right -->
+          <path d="M17.5 7.5C19.2 9.2 20 10.5 20 12s-0.8 2.8-2.5 4.5" stroke="url(#lg2)" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+          <!-- Inner arc left -->
+          <path d="M9 15C7.8 13.8 7.2 13 7.2 12s0.6-1.8 1.8-3" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Inner arc right -->
+          <path d="M15 9C16.2 10.2 16.8 11 16.8 12s-0.6 1.8-1.8 3" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Star center -->
+          <path d="M12 8.5l0.9 2.6H16l-2.2 1.6 0.8 2.6L12 13.6l-2.6 1.7 0.8-2.6L8 11.1h3.1z" fill="url(#lg1)" filter="url(#glow)"/>
+          <!-- Center dot -->
+          <circle cx="12" cy="12" r="1.1" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">StreamRate</div>
+        <div class="logo-sub">La comunidad califica</div>
+      </div>
+    </a>
+    <div class="hstats">
+      <div class="hstat"><span class="n" id="hs-streamers">0</span><span class="l">Streamers</span></div>
+      <div class="hstat"><span class="n" id="hs-ratings">0</span><span class="l">Valoraciones</span></div>
+      <div class="hstat"><span class="n" id="hs-comments">0</span><span class="l">Comentarios</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div style="position:relative;z-index:1">
+    <h1>TU OPINIÓN<br><em>IMPORTA</em></h1>
+    <p>Valora y comenta a los streamers más grandes de Twitch, YouTube y Kick. Sin algoritmos, solo la comunidad.</p>
+    <div class="platforms">
+      <span class="plat plat-twitch">🟣 Twitch</span>
+      <span class="plat plat-youtube">🔴 YouTube</span>
+      <span class="plat plat-kick">🟢 Kick</span>
+    </div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filters">
+  <div class="frow">
+    <span class="flbl">🎛 Filtrar</span>
+    <select class="fsel" id="fcat" onchange="doFilter()">
+      <option value="">Todas las categorías</option>
+      <option value="gaming">🎮 Gaming</option>
+      <option value="just-chatting">💬 Just Chatting</option>
+      <option value="irl">📸 IRL</option>
+      <option value="esports">🏆 Esports</option>
+      <option value="musica">🎵 Música</option>
+      <option value="arte">🎨 Arte</option>
+      <option value="variety">🎲 Variety</option>
+    </select>
+    <select class="fsel" id="flang" onchange="doFilter()">
+      <option value="">Todos los idiomas</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="en">🇺🇸 Inglés</option>
+      <option value="pt">🇧🇷 Portugués</option>
+      <option value="fr">🇫🇷 Francés</option>
+      <option value="de">🇩🇪 Alemán</option>
+      <option value="ja">🇯🇵 Japonés</option>
+      <option value="ko">🇰🇷 Coreano</option>
+    </select>
+    <select class="fsel" id="fcountry" onchange="doFilter()">
+      <option value="">Todos los países</option>
+      <option value="es">🇪🇸 España</option>
+      <option value="mx">🇲🇽 México</option>
+      <option value="ar">🇦🇷 Argentina</option>
+      <option value="us">🇺🇸 EEUU</option>
+      <option value="br">🇧🇷 Brasil</option>
+      <option value="co">🇨🇴 Colombia</option>
+      <option value="cl">🇨🇱 Chile</option>
+      <option value="fr">🇫🇷 Francia</option>
+      <option value="ca">🇨🇦 Canadá</option>
+      <option value="uk">🇬🇧 Reino Unido</option>
+      <option value="jp">🇯🇵 Japón</option>
+      <option value="kr">🇰🇷 Corea del Sur</option>
+      <option value="pe">🇵🇪 Perú</option>
+    </select>
+    <select class="fsel" id="fplat" onchange="doFilter()">
+      <option value="">Todas las plataformas</option>
+      <option value="twitch">🟣 Twitch</option>
+      <option value="youtube">🔴 YouTube</option>
+      <option value="kick">🟢 Kick</option>
+    </select>
+    <div class="fsearch">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input class="finput" id="fsearch" type="text" placeholder="Buscar streamer..." oninput="doFilter()">
+    </div>
+    <div class="sortbtns">
+      <button class="sbtn on" id="sort-rating" onclick="setSort('rating',this)">⭐ Valoración</button>
+      <button class="sbtn" id="sort-alpha" onclick="setSort('alpha',this)">🔤 A-Z</button>
+      <button class="sbtn" id="sort-hours" onclick="setSort('hours',this)">🕐 Horas</button>
+    </div>
+    <span class="fcount">Mostrando <b id="fcount-n">0</b></span>
+  </div>
+</div>
+
+<!-- GRID -->
+<div class="wrap"><div class="grid" id="grid"></div></div>
+
+<!-- MODAL -->
+<div class="overlay" id="ov">
+  <div class="modal">
+    <button class="mcls" onclick="closeM()">✕</button>
+    <div class="mhead">
+      <div class="mava" id="m-ava"></div>
+      <div>
+        <div class="mname" id="m-name"></div>
+        <div class="msub" id="m-sub"></div>
+      </div>
+    </div>
+
+    <!-- existing comments -->
+    <div id="m-comments-section" style="display:none">
+      <div class="msec">💬 Comentarios de la comunidad</div>
+      <div class="comments-list" id="m-comments-list"></div>
+    </div>
+
+    <div class="msec">⭐ Tu valoración general</div>
+    <div class="istars" id="istars">
+      <span class="istar" data-v="1">★</span><span class="istar" data-v="2">★</span><span class="istar" data-v="3">★</span><span class="istar" data-v="4">★</span><span class="istar" data-v="5">★</span>
+    </div>
+    <div class="slbl" id="slbl">Selecciona una puntuación</div>
+
+    <div class="msec">Por categoría</div>
+    <div class="catratings">
+      <div class="crow"><span class="clbl">🎭 Entretenimiento</span><div class="ms" data-c="ent"><span class="mstar" data-v="1">★</span><span class="mstar" data-v="2">★</span><span class="mstar" data-v="3">★</span><span class="mstar" data-v="4">★</span><span class="mstar" data-v="5">★</span></div></div>
+      <div class="crow"><span class="clbl">🎙 Calidad técnica</span><div class="ms" data-c="tec"><span class="mstar" data-v="1">★</span><span class="mstar" data-v="2">★</span><span class="mstar" data-v="3">★</span><span class="mstar" data-v="4">★</span><span class="mstar" data-v="5">★</span></div></div>
+      <div class="crow"><span class="clbl">🤝 Comunidad</span><div class="ms" data-c="com"><span class="mstar" data-v="1">★</span><span class="mstar" data-v="2">★</span><span class="mstar" data-v="3">★</span><span class="mstar" data-v="4">★</span><span class="mstar" data-v="5">★</span></div></div>
+      <div class="crow"><span class="clbl">📅 Consistencia</span><div class="ms" data-c="con"><span class="mstar" data-v="1">★</span><span class="mstar" data-v="2">★</span><span class="mstar" data-v="3">★</span><span class="mstar" data-v="4">★</span><span class="mstar" data-v="5">★</span></div></div>
+    </div>
+
+    <div class="msec">💬 Tu comentario (opcional)</div>
+    <textarea class="cbox" id="cbox" placeholder="¿Qué opinas de este streamer? Comparte tu experiencia con la comunidad..."></textarea>
+
+    <button class="sbtn-full" onclick="submitRating()">✨ Publicar valoración</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span>✅</span><span id="toast-msg">¡Valoración publicada!</span></div>
+
+<script>
+const SLABELS=['','😑 Muy malo','😕 Regular','😊 Bueno','😄 Muy bueno','🤩 Excelente'];
+
+// STREAMERS DATA — streamHours = total hours streamed (2025 reference)
+const STREAMERS=[
+  // ── TWITCH SPANISH ──
+  {id:'ibai',name:'Ibai Llanos',handle:'ibai',plat:'twitch',cat:'just-chatting',catL:'Just Chatting',lang:'es',country:'es',flag:'🇪🇸',color:'#e91e8c',streamHours:1820},
+  {id:'elxokas',name:'ElXokas',handle:'elxokas',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#7c5cfc',streamHours:2340},
+  {id:'auronplay',name:'AuronPlay',handle:'auronplay',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#ff6b35',streamHours:1560},
+  {id:'rubius',name:'ElRubius',handle:'elrubius',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#43ea80',streamHours:980},
+  {id:'thegrefg',name:'TheGrefg',handle:'thegrefg',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#00bcd4',streamHours:1240},
+  {id:'lolito',name:'Lolito FDEZ',handle:'lolitofdez',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#ef5350',streamHours:2100},
+  {id:'hika',name:'Hika',handle:'hikakun',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#29b6f6',streamHours:1870},
+  {id:'spreen',name:'Spreen',handle:'spreen',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'ar',flag:'🇦🇷',color:'#66bb6a',streamHours:2650},
+  {id:'luzu',name:'Luzu',handle:'luzuvlogs',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'ar',flag:'🇦🇷',color:'#26a69a',streamHours:1430},
+  {id:'robi',name:'Robinhoodie',handle:'robinhoodie',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'ar',flag:'🇦🇷',color:'#ab47bc',streamHours:1120},
+  {id:'westcol-t',name:'WestCOL',handle:'westcol',plat:'twitch',cat:'just-chatting',catL:'Just Chatting',lang:'es',country:'co',flag:'🇨🇴',color:'#ffa726',streamHours:1680},
+  {id:'djmariio',name:'DjMaRiiO',handle:'djmariio',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#f06292',streamHours:1390},
+  {id:'rivers',name:'Rivers',handle:'rivers_gg',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#4fc3f7',streamHours:1760},
+  {id:'outconsumer',name:'OutConsumer',handle:'outconsumer',plat:'twitch',cat:'variety',catL:'Variety',lang:'es',country:'es',flag:'🇪🇸',color:'#aed581',streamHours:930},
+  // ── TWITCH ENGLISH ──
+  {id:'kaicenat',name:'Kai Cenat',handle:'kaicenat',plat:'twitch',cat:'just-chatting',catL:'Just Chatting',lang:'en',country:'us',flag:'🇺🇸',color:'#7c5cfc',streamHours:5040},
+  {id:'xqc',name:'xQc',handle:'xqc',plat:'twitch',cat:'just-chatting',catL:'Just Chatting',lang:'fr',country:'ca',flag:'🇨🇦',color:'#7e57c2',streamHours:4200},
+  {id:'pokimane',name:'Pokimane',handle:'pokimane',plat:'twitch',cat:'just-chatting',catL:'Just Chatting',lang:'en',country:'us',flag:'🇺🇸',color:'#ff69b4',streamHours:1150},
+  {id:'shroud',name:'Shroud',handle:'shroud',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#26c6da',streamHours:1380},
+  {id:'hasanabi',name:'HasanAbi',handle:'hasanabi',plat:'twitch',cat:'just-chatting',catL:'Just Chatting',lang:'en',country:'us',flag:'🇺🇸',color:'#ef5350',streamHours:3600},
+  {id:'sodapoppin',name:'Sodapoppin',handle:'sodapoppin',plat:'twitch',cat:'variety',catL:'Variety',lang:'en',country:'us',flag:'🇺🇸',color:'#ffca28',streamHours:1870},
+  {id:'summit1g',name:'Summit1G',handle:'summit1g',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#26a69a',streamHours:2200},
+  {id:'timthetatman',name:'TimTheTatman',handle:'timthetatman',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#ff8a65',streamHours:1640},
+  {id:'cohh',name:'CohhCarnage',handle:'cohhcarnage',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#66bb6a',streamHours:2890},
+  {id:'jynxzi',name:'Jynxzi',handle:'jynxzi',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#ba68c8',streamHours:2100},
+  {id:'stableronaldo',name:'Stableronaldo',handle:'stableronaldo',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#4db6ac',streamHours:1780},
+  {id:'emiru',name:'Emiru',handle:'emiru',plat:'twitch',cat:'arte',catL:'Arte',lang:'en',country:'us',flag:'🇺🇸',color:'#f48fb1',streamHours:1340},
+  {id:'caseoh',name:'CaseOh',handle:'caseoh_',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#ffb74d',streamHours:2460},
+  // ── TWITCH FRENCH ──
+  {id:'squeezie',name:'Squeezie',handle:'squeezie',plat:'twitch',cat:'variety',catL:'Variety',lang:'fr',country:'fr',flag:'🇫🇷',color:'#e91e8c',streamHours:1020},
+  {id:'zerator',name:'ZeratoR',handle:'zerator',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'fr',country:'fr',flag:'🇫🇷',color:'#5c6bc0',streamHours:2480},
+  // ── TWITCH PORTUGUESE ──
+  {id:'gaules',name:'Gaules',handle:'gaules',plat:'twitch',cat:'esports',catL:'Esports',lang:'pt',country:'br',flag:'🇧🇷',color:'#fdd835',streamHours:3100},
+  {id:'alanzoka',name:'alanzoka',handle:'alanzoka',plat:'twitch',cat:'gaming',catL:'Gaming',lang:'pt',country:'br',flag:'🇧🇷',color:'#26c6da',streamHours:2750},
+  // ── TWITCH GERMAN ──
+  {id:'papaplatte',name:'Papaplatte',handle:'papaplatte',plat:'twitch',cat:'just-chatting',catL:'Just Chatting',lang:'de',country:'de',flag:'🇩🇪',color:'#9ccc65',streamHours:1920},
+  // ── YOUTUBE ──
+  {id:'ishowspeed',name:'IShowSpeed',handle:'IShowSpeed',plat:'youtube',cat:'irl',catL:'IRL',lang:'en',country:'us',flag:'🇺🇸',color:'#ff3535',streamHours:2840},
+  {id:'cazetv',name:'CazéTV',handle:'cazetv',plat:'youtube',cat:'esports',catL:'Esports',lang:'pt',country:'br',flag:'🇧🇷',color:'#ffca28',streamHours:3200},
+  {id:'mrbeast',name:'MrBeast',handle:'MrBeast',plat:'youtube',cat:'variety',catL:'Variety',lang:'en',country:'us',flag:'🇺🇸',color:'#43a047',streamHours:480},
+  {id:'djmariio-yt',name:'DjMaRiiO Live',handle:'DjMaRiiO',plat:'youtube',cat:'gaming',catL:'Gaming',lang:'es',country:'es',flag:'🇪🇸',color:'#f06292',streamHours:1760},
+  {id:'ninja-yt',name:'Ninja',handle:'Ninja',plat:'youtube',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#00e5ff',streamHours:690},
+  {id:'elabrahaam',name:'ElAbrahaam',handle:'elabrahaam',plat:'youtube',cat:'gaming',catL:'Gaming',lang:'es',country:'mx',flag:'🇲🇽',color:'#7c5cfc',streamHours:2100},
+  {id:'baianov',name:'BaianoTV',handle:'bianotv',plat:'youtube',cat:'esports',catL:'Esports',lang:'pt',country:'br',flag:'🇧🇷',color:'#ef5350',streamHours:2711},
+  {id:'pekora',name:'Pekora Ch.',handle:'usadapekora',plat:'youtube',cat:'gaming',catL:'Gaming',lang:'ja',country:'jp',flag:'🇯🇵',color:'#f8bbd0',streamHours:1890},
+  {id:'miko',name:'Miko Ch.',handle:'sakuramiko',plat:'youtube',cat:'gaming',catL:'Gaming',lang:'ja',country:'jp',flag:'🇯🇵',color:'#f48fb1',streamHours:1920},
+  {id:'drdisrespect-yt',name:'DrDisrespect',handle:'DrDisRespect',plat:'youtube',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#b71c1c',streamHours:1100},
+  {id:'timthetatman-yt',name:'TimTheTatman YT',handle:'TimTheTatman',plat:'youtube',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#ff8a65',streamHours:820},
+  {id:'coachjared',name:'Alofoke Radio',handle:'alofoke',plat:'youtube',cat:'just-chatting',catL:'Just Chatting',lang:'es',country:'us',flag:'🇺🇸',color:'#ef9a9a',streamHours:1450},
+  // ── KICK ──
+  {id:'westcol-k',name:'WestCOL',handle:'westcol',plat:'kick',cat:'just-chatting',catL:'Just Chatting',lang:'es',country:'co',flag:'🇨🇴',color:'#53b954',streamHours:3800},
+  {id:'elzeein',name:'ElZeein',handle:'elzeein',plat:'kick',cat:'irl',catL:'IRL',lang:'es',country:'pe',flag:'🇵🇪',color:'#66bb6a',streamHours:2900},
+  {id:'adinross',name:'Adin Ross',handle:'adinross',plat:'kick',cat:'just-chatting',catL:'Just Chatting',lang:'en',country:'us',flag:'🇺🇸',color:'#ab47bc',streamHours:2200},
+  {id:'mrstiventc',name:'MrStivenTc',handle:'mrstiventc',plat:'kick',cat:'irl',catL:'IRL',lang:'es',country:'co',flag:'🇨🇴',color:'#ff7043',streamHours:3100},
+  {id:'mernuel',name:'Mernuel',handle:'mernuel',plat:'kick',cat:'just-chatting',catL:'Just Chatting',lang:'es',country:'ar',flag:'🇦🇷',color:'#4dd0e1',streamHours:2600},
+  {id:'robleis',name:'Robleis',handle:'robleis',plat:'kick',cat:'gaming',catL:'Gaming',lang:'es',country:'ar',flag:'🇦🇷',color:'#81c784',streamHours:1800},
+  {id:'absi',name:'Absi',handle:'absi',plat:'kick',cat:'gaming',catL:'Gaming',lang:'ar',country:'jo',flag:'🇯🇴',color:'#ff8a65',streamHours:2400},
+  {id:'gaules-k',name:'Gaules',handle:'gaules',plat:'kick',cat:'esports',catL:'Esports',lang:'pt',country:'br',flag:'🇧🇷',color:'#fdd835',streamHours:1600},
+  {id:'drdisrespect-k',name:'DrDisrespect',handle:'DrDisRespect',plat:'kick',cat:'gaming',catL:'Gaming',lang:'en',country:'us',flag:'🇺🇸',color:'#c62828',streamHours:1350},
+  {id:'trainwreck',name:'Trainwreckstv',handle:'Trainwreckstv',plat:'kick',cat:'just-chatting',catL:'Just Chatting',lang:'en',country:'us',flag:'🇺🇸',color:'#7e57c2',streamHours:2700},
+  {id:'hasan-k',name:'HasanAbi',handle:'hasanabi',plat:'kick',cat:'just-chatting',catL:'Just Chatting',lang:'en',country:'us',flag:'🇺🇸',color:'#ef5350',streamHours:1900},
+  {id:'elmaliki',name:'Elmaliki',handle:'elmaliki',plat:'kick',cat:'gaming',catL:'Gaming',lang:'ar',country:'dz',flag:'🇩🇿',color:'#26a69a',streamHours:2050},
+];
+
+const platColors={twitch:'#9147ff',youtube:'#ff0000',kick:'#53b954'};
+const platEmoji={twitch:'🟣',youtube:'🔴',kick:'🟢'};
+
+// Shared storage for community ratings/comments
+let ratings={};
+let sortMode='rating';
+let currentId=null;
+let curRating=0;
+const catR={ent:0,tec:0,com:0,con:0};
+
+async function loadData(){
+  try{
+    const result = await window.storage.get('sr_ratings', true);
+    ratings = result ? JSON.parse(result.value) : {};
+  }catch(e){ratings={}}
+}
+async function saveData(){
+  try{
+    await window.storage.set('sr_ratings', JSON.stringify(ratings), true);
+  }catch(e){}
+}
+
+function getAvgRating(id){
+  const rs=ratings[id];
+  if(!rs||!rs.length) return null;
+  const sum=rs.reduce((a,r)=>a+r.rating,0);
+  return +(sum/rs.length).toFixed(1);
+}
+
+function starsHTML(r,sz=14){
+  if(r===null) return '';
+  let h='';
+  for(let i=1;i<=5;i++){
+    h+=`<span class="${i<=r?'sf':'se'}" style="font-size:${sz}px">★</span>`;
+  }
+  return h;
+}
+
+function platBadgeClass(p){return'pb-'+p}
+function getRank(list,id){return list.findIndex(s=>s.id===id)+1}
+
+function renderGrid(list){
+  const grid=document.getElementById('grid');
+  document.getElementById('fcount-n').textContent=list.length;
+  if(!list.length){
+    grid.innerHTML='<div class="nores"><div style="font-size:48px">🔍</div><p>No se encontraron streamers con esos filtros</p></div>';
+    return;
+  }
+
+  const sorted=[...list].sort((a,b)=>{
+    if(sortMode==='rating'){
+      const ra=getAvgRating(a.id)??-1;
+      const rb=getAvgRating(b.id)??-1;
+      return rb-ra;
+    }
+    return a.name.localeCompare(b.name);
+  });
+
+  grid.innerHTML=sorted.map((s,idx)=>{
+    const rank=idx+1;
+    const avg=getAvgRating(s.id);
+    const cnt=ratings[s.id]?.length||0;
+    const ranked=ratings[s.id]?.some(r=>r.mine);
+
+    const rankB=rank===1?'r1':rank===2?'r2':rank===3?'r3':'rn';
+    const bgs=[
+      `linear-gradient(135deg,${s.color}18 0%,${s.color}40 100%)`,
+    ];
+    const bg=`linear-gradient(135deg,${s.color}15 0%,${s.color}35 100%)`;
+
+    return`<div class="card" onclick="openModal('${s.id}')">
+      <div class="cbanner">
+        <div class="cbg" style="background:${bg}"></div>
+        <div class="rank-b ${rankB}">${rank}</div>
+        <span class="plat-badge ${platBadgeClass(s.plat)}">${platEmoji[s.plat]} ${s.plat}</span>
+      </div>
+      <div class="cbody">
+        <div class="ctop">
+          <div class="ava" style="background:${s.color}22;color:${s.color};border-color:${s.color}44">${s.name[0]}</div>
+          <div class="cnames">
+            <div class="cname">${s.name}</div>
+            <div class="chandle">@${s.handle}</div>
+          </div>
+        </div>
+        <div class="cbadges">
+          <span class="badge bc">${s.catL}</span>
+          <span class="badge bl">${s.lang.toUpperCase()}</span>
+          <span class="badge bp">${s.flag} ${s.country.toUpperCase()}</span>
+        </div>
+        <div class="crating">
+          <div>
+            ${avg!==null?`
+              <div class="stars-wrap">
+                <div class="stars">${starsHTML(Math.round(avg))}</div>
+                <span class="rnum">${avg}</span>
+              </div>
+              <div class="rvotes">${cnt} valoración${cnt!==1?'es':''}</div>
+            `:`<div class="no-rating">Sin valoraciones aún</div>`}
+          </div>
+          ${ranked?
+            `<button class="rated-btn" onclick="event.stopPropagation();openModal('${s.id}')">✓ Valorado</button>`:
+            `<button class="rate-btn" onclick="event.stopPropagation();openModal('${s.id}')">★ Valorar</button>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function doFilter(){
+  const cat=document.getElementById('fcat').value;
+  const lang=document.getElementById('flang').value;
+  const country=document.getElementById('fcountry').value;
+  const plat=document.getElementById('fplat').value;
+  const q=document.getElementById('fsearch').value.toLowerCase();
+  const list=STREAMERS.filter(s=>{
+    if(cat&&s.cat!==cat) return false;
+    if(lang&&s.lang!==lang) return false;
+    if(country&&s.country!==country) return false;
+    if(plat&&s.plat!==plat) return false;
+    if(q&&!s.name.toLowerCase().includes(q)&&!s.handle.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  renderGrid(list);
+  updateStats();
+}
+
+function setSort(mode,btn){
+  sortMode=mode;
+  document.querySelectorAll('.sortbtns .sbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  doFilter();
+}
+
+function updateStats(){
+  document.getElementById('hs-streamers').textContent=STREAMERS.length;
+  const totalR=Object.values(ratings).reduce((a,b)=>a+b.length,0);
+  document.getElementById('hs-ratings').textContent=totalR;
+  const totalC=Object.values(ratings).reduce((a,b)=>a+b.filter(r=>r.comment).length,0);
+  document.getElementById('hs-comments').textContent=totalC;
+}
+
+async function openModal(id){
+  // Refresh shared data so we show the latest community comments
+  await loadData();
+  const s=STREAMERS.find(x=>x.id===id);
+  currentId=id;
+  curRating=0;
+  catR.ent=0;catR.tec=0;catR.com=0;catR.con=0;
+
+  const mava=document.getElementById('m-ava');
+  mava.textContent=s.name[0];
+  mava.style.background=s.color+'22';
+  mava.style.color=s.color;
+  mava.style.borderColor=s.color+'55';
+  document.getElementById('m-name').textContent=s.name;
+  document.getElementById('m-sub').textContent=`@${s.handle} · ${platEmoji[s.plat]} ${s.plat} · ${s.catL} · ${s.flag} ${s.country.toUpperCase()}`;
+  document.getElementById('slbl').textContent='Selecciona una puntuación';
+  document.getElementById('slbl').classList.remove('glow');
+  document.getElementById('cbox').value='';
+
+  document.querySelectorAll('#istars .istar').forEach(s=>s.classList.remove('lit'));
+  document.querySelectorAll('.ms .mstar').forEach(s=>s.classList.remove('lit'));
+
+  // Show existing comments
+  const rs=ratings[id]||[];
+  const hasComments=rs.some(r=>r.comment);
+  const csec=document.getElementById('m-comments-section');
+  if(hasComments){
+    csec.style.display='block';
+    document.getElementById('m-comments-list').innerHTML=rs
+      .filter(r=>r.comment)
+      .slice(-8)
+      .reverse()
+      .map(r=>`<div class="comment-item">
+        <div class="ci-top"><span class="ci-anon">Anónimo</span><span class="ci-date">${r.date||''}</span></div>
+        <div class="ci-stars">${starsHTML(r.rating,11)}</div>
+        <div class="ci-text">${escapeHtml(r.comment)}</div>
+      </div>`).join('');
+  } else {
+    csec.style.display='none';
+  }
+
+  document.getElementById('ov').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function closeM(){
+  document.getElementById('ov').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+async function submitRating(){
+  if(!curRating){
+    const lbl=document.getElementById('slbl');
+    lbl.textContent='⚠️ Elige una puntuación primero';
+    lbl.style.color='#ff6b6b';
+    return;
+  }
+  if(!ratings[currentId]) ratings[currentId]=[];
+  const comment=document.getElementById('cbox').value.trim();
+  const now=new Date();
+  const dateStr=`${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+  ratings[currentId].push({
+    rating:curRating,
+    comment,
+    catR:{...catR},
+    date:dateStr,
+    mine:true
+  });
+  await saveData();
+  closeM();
+  showToast(comment?'¡Valoración y comentario publicados! 🎉':'¡Valoración publicada! ⭐');
+  doFilter();
+}
+
+// Interactive stars
+document.querySelectorAll('#istars .istar').forEach(star=>{
+  star.addEventListener('mouseover',()=>{
+    const v=+star.dataset.v;
+    document.querySelectorAll('#istars .istar').forEach(s=>s.classList.toggle('lit',+s.dataset.v<=v));
+    const lbl=document.getElementById('slbl');
+    lbl.textContent=SLABELS[v];lbl.classList.add('glow');lbl.style.color='';
+  });
+  star.addEventListener('mouseout',()=>{
+    document.querySelectorAll('#istars .istar').forEach(s=>s.classList.toggle('lit',+s.dataset.v<=curRating));
+    const lbl=document.getElementById('slbl');
+    lbl.textContent=curRating?SLABELS[curRating]:'Selecciona una puntuación';
+    if(!curRating){lbl.classList.remove('glow');lbl.style.color='';}
+  });
+  star.addEventListener('click',()=>{
+    curRating=+star.dataset.v;
+    document.querySelectorAll('#istars .istar').forEach(s=>s.classList.toggle('lit',+s.dataset.v<=curRating));
+    const lbl=document.getElementById('slbl');
+    lbl.textContent=SLABELS[curRating];lbl.classList.add('glow');lbl.style.color='';
+  });
+});
+
+// Mini cat stars
+document.querySelectorAll('.ms').forEach(group=>{
+  const cat=group.dataset.c;
+  group.querySelectorAll('.mstar').forEach(star=>{
+    star.addEventListener('mouseover',()=>{
+      const v=+star.dataset.v;
+      group.querySelectorAll('.mstar').forEach(s=>s.classList.toggle('lit',+s.dataset.v<=v));
+    });
+    star.addEventListener('mouseout',()=>{
+      const saved=catR[cat]||0;
+      group.querySelectorAll('.mstar').forEach(s=>s.classList.toggle('lit',+s.dataset.v<=saved));
+    });
+    star.addEventListener('click',()=>{
+      catR[cat]=+star.dataset.v;
+      group.querySelectorAll('.mstar').forEach(s=>s.classList.toggle('lit',+s.dataset.v<=catR[cat]));
+    });
+  });
+});
+
+document.getElementById('ov').addEventListener('click',function(e){if(e.target===this)closeM();});
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3400);
+}
+
+// INIT
+(async()=>{
+  await loadData();
+  doFilter();
+})();
+</script>
+</body>
+</html>
